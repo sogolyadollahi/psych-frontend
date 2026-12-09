@@ -113,7 +113,7 @@ export default function WorkoutsPage() {
                   <div className="workout-record" key={item.id}>
                     <div className="workout-record-main"><strong>{item.muscle_group}</strong><span>{new Date(item.workout_date + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</span></div>
                     <div className="workout-record-meta"><span>{item.duration_minutes} min</span><span>{item.calories_burned === null ? "Calories not set" : `${item.calories_burned} kcal`}</span></div>
-                    <button className="workout-delete" type="button" disabled={remove.isPending} onClick={() => { if (window.confirm("Delete this workout record?")) remove.mutate(item.id); }}>Delete</button>
+                    <button className="workout-delete" type="button" aria-label={`Delete ${item.muscle_group} workout`} disabled={remove.isPending} onClick={() => { if (window.confirm("Delete this workout record?")) remove.mutate(item.id); }}>Delete</button>
                   </div>
                 ))}
                 {remove.isError && <p className="auth-error" role="alert">Could not delete workout. Please try again.</p>}
