@@ -110,7 +110,7 @@ export default function SupplementsPage() {
                       </div>
                       <div className="record-actions">
                         <button className="text-button" type="button" disabled={toggle.isPending} onClick={() => toggle.mutate({ id: item.id, is_active: !item.is_active })}>{item.is_active ? "Pause" : "Activate"}</button>
-                        <button className="workout-delete" type="button" disabled={remove.isPending} onClick={() => { if (window.confirm(`Delete ${item.name}?`)) remove.mutate(item.id); }}>Delete</button>
+                        <button className="workout-delete" type="button" aria-label={`Delete ${item.name}`} disabled={remove.isPending} onClick={() => { if (window.confirm(`Delete ${item.name}?`)) remove.mutate(item.id); }}>Delete</button>
                       </div>
                     </article>
                   ))}
