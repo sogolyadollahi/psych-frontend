@@ -80,7 +80,9 @@ export default function ProgressPage() {
     setError("");
     const values = [weight, bodyFat, chest, waist, arm, thigh].filter((value) => value !== "");
     if (values.length === 0) return setError("Enter at least one measurement.");
-    if (values.some((value) => !Number.isFinite(Number(value)) || Number(value) <= 0)) return setError("Measurements must be positive numbers.");
+    const positiveMeasurements = [weight, chest, waist, arm, thigh].filter((value) => value !== "");
+    if (positiveMeasurements.some((value) => !Number.isFinite(Number(value)) || Number(value) <= 0)) return setError("Measurements must be positive numbers.");
+    if (bodyFat !== "" && (!Number.isFinite(Number(bodyFat)) || Number(bodyFat) < 0 || Number(bodyFat) > 100)) return setError("Body fat must be between 0 and 100 percent.");
     create.mutate();
   }
 
