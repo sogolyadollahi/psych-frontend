@@ -56,7 +56,6 @@ export default function DashboardPage() {
     [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") ||
     user?.email ||
     "there";
-  const avatarLabel = displayName.slice(0, 2).toUpperCase();
   const statistics = statisticsQuery.data;
   const weekDays = Array.from({ length: 7 }, (_, index) => {
     const day = new Date();
@@ -99,12 +98,7 @@ export default function DashboardPage() {
       <section className="main-panel">
         <header className="topbar">
           <div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><strong>Overview</strong></div>
-          <div className="topbar-actions">
-            <button className="icon-button search-button" aria-label="Search"><Search size={18} /></button>
-            <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /><i /></button>
-            <div className="topbar-divider" />
-            <div className="today-label"><CalendarDays size={16} /><span>{todayLabel}</span></div>
-          </div>
+          <div className="today-label"><CalendarDays size={16} /><span>{todayLabel}</span></div>
         </header>
 
         <div className="dashboard-content">
