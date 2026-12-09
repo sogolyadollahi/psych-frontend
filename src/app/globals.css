@@ -365,3 +365,14 @@ h1 { margin: 0; font-size: clamp(25px, 2.4vw, 34px); letter-spacing: -1.1px; fon
 
 .sidebar-bottom .sign-out-button { width: 100%; justify-content: flex-start; margin-top: 12px; }
 .sidebar-bottom .sign-out-button:hover { color: var(--text); background: #20231d; }
+
+
+/* Final interaction and feedback polish */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+button:disabled { cursor: not-allowed; }
+.query-error { display: grid; justify-items: start; gap: 8px; }
+.query-error .auth-error { margin: 0; width: 100%; }
+.text-button:disabled { opacity: .55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
