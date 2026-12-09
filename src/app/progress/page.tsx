@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AuthGuard } from "@/components/auth-guard";
+import { useAuth } from "@/components/auth-provider";
 import { AppSidebar } from "@/components/app-sidebar";
 import { api } from "@/lib/api";
 import type { ProgressRecord } from "@/lib/contracts";
@@ -27,6 +28,7 @@ const metric = (value: number | null, unit: string) =>
   value === null ? "—" : `${value > 0 ? "+" : ""}${Number(value.toFixed(1))} ${unit}`;
 
 export default function ProgressPage() {
+  const { user } = useAuth();
   const client = useQueryClient();
   const [date, setDate] = useState(localDate);
   const [weight, setWeight] = useState("");
@@ -40,10 +42,12 @@ export default function ProgressPage() {
   const recordsQuery = useQuery({
     queryKey: ["progress"],
     queryFn: () => api.get<ProgressRecord[]>("/progress"),
+    enabled: Boolean(user),
   });
   const analyticsQuery = useQuery({
     queryKey: ["progress", "analytics"],
     queryFn: () => api.get<Analytics>("/progress/analytics"),
+    enabled: Boolean(user),
   });
 
   const refresh = async () => {
@@ -110,6 +114,7 @@ export default function ProgressPage() {
               <article className="stat-card"><p className="stat-label">Waist change</p><div className="stat-value-row"><strong>{metric(analyticsQuery.data?.waist_change_cm ?? null, "cm")}</strong></div></article>
               <article className="stat-card"><p className="stat-label">Latest recorded weight</p><div className="stat-value-row"><strong>{latest?.weight_kg == null ? "—" : latest.weight_kg}</strong><span>{latest?.weight_kg == null ? "" : "kg"}</span></div></article>
             </section>
+            {analyticsQuery.isLoading && <p className="muted-text" role="status">Loading progress analytics…</p>}
             {analyticsQuery.isError && <p className="muted-text" role="status">Progress analytics are currently unavailable. Your records can still be managed below.</p>}
             <section className="progress-layout">
               <article className="panel">
@@ -131,7 +136,7 @@ export default function ProgressPage() {
               <article className="panel">
                 <div className="panel-heading"><div><h2>Measurement history</h2><p>Newest records first</p></div><button className="text-button" type="button" onClick={() => void recordsQuery.refetch()}>Refresh ↻</button></div>
                 {recordsQuery.isLoading && <p className="muted-text" role="status">Loading progress history…</p>}
-                {recordsQuery.isError && <p className="auth-error" role="alert">Could not load progress records.</p>}
+                {recordsQuery.isError && <div className="query-error" role="alert"><p className="auth-error">Could not load progress records.</p><button className="text-button" type="button" onClick={() => void recordsQuery.refetch()}>Try again</button></div>}
                 {recordsQuery.isSuccess && records.length === 0 && <p className="muted-text">No measurements recorded yet.</p>}
                 <div className="progress-history">
                   {records.map((record) => (
