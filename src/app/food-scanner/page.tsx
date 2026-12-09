@@ -47,7 +47,11 @@ function FoodScannerContent() {
   const [selectedCandidate, setSelectedCandidate] = useState<FoodCandidate | null>(null);
   const [grams, setGrams] = useState("100");
   const [mealId, setMealId] = useState("");
-  const [error, setError] = useState("");\n\n  useEffect(() => {\n    return () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };\n  }, [previewUrl]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    return () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };
+  }, [previewUrl]);
 
   const mealsQuery = useQuery({
     queryKey: ["meals"],
