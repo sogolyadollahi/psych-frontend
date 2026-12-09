@@ -1,0 +1,156 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AuthGuard } from "@/components/auth-guard";
+import { AppSidebar } from "@/components/app-sidebar";
+import { api } from "@/lib/api";
+import type { ProgressRecord } from "@/lib/contracts";
+
+type Analytics = {
+  start_date: string;
+  end_date: string;
+  weight_change_kg: number | null;
+  body_fat_change_percentage: number | null;
+  chest_change_cm: number | null;
+  waist_change_cm: number | null;
+  arm_change_cm: number | null;
+  thigh_change_cm: number | null;
+};
+
+function localDate() {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+}
+
+const metric = (value: number | null, unit: string) =>
+  value === null ? "—" : `${value > 0 ? "+" : ""}${Number(value.toFixed(1))} ${unit}`;
+
+export default function ProgressPage() {
+  const client = useQueryClient();
+  const [date, setDate] = useState(localDate);
+  const [weight, setWeight] = useState("");
+  const [bodyFat, setBodyFat] = useState("");
+  const [chest, setChest] = useState("");
+  const [waist, setWaist] = useState("");
+  const [arm, setArm] = useState("");
+  const [thigh, setThigh] = useState("");
+  const [error, setError] = useState("");
+
+  const recordsQuery = useQuery({
+    queryKey: ["progress"],
+    queryFn: () => api.get<ProgressRecord[]>("/progress"),
+  });
+  const analyticsQuery = useQuery({
+    queryKey: ["progress", "analytics"],
+    queryFn: () => api.get<Analytics>("/progress/analytics"),
+  });
+
+  const refresh = async () => {
+    await client.invalidateQueries({ queryKey: ["progress"] });
+    await client.invalidateQueries({ queryKey: ["statistics"] });
+    await client.invalidateQueries({ queryKey: ["dashboard"] });
+  };
+
+  const create = useMutation({
+    mutationFn: () => api.post<ProgressRecord>("/progress", {
+      progress_date: date,
+      weight_kg: weight === "" ? null : Number(weight),
+      body_fat_percentage: bodyFat === "" ? null : Number(bodyFat),
+      chest_cm: chest === "" ? null : Number(chest),
+      waist_cm: waist === "" ? null : Number(waist),
+      arm_cm: arm === "" ? null : Number(arm),
+      thigh_cm: thigh === "" ? null : Number(thigh),
+    }),
+    onSuccess: async () => {
+      setWeight(""); setBodyFat(""); setChest(""); setWaist(""); setArm(""); setThigh(""); setError("");
+      await refresh();
+    },
+    onError: (e) => setError(e instanceof Error ? e.message : "Could not save progress."),
+  });
+
+  const remove = useMutation({
+    mutationFn: (id: number) => api.delete<void>(`/progress/${id}`),
+    onSuccess: refresh,
+    onError: (e) => setError(e instanceof Error ? e.message : "Could not delete record."),
+  });
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    const values = [weight, bodyFat, chest, waist, arm, thigh].filter((value) => value !== "");
+    if (values.length === 0) return setError("Enter at least one measurement.");
+    if (values.some((value) => !Number.isFinite(Number(value)) || Number(value) <= 0)) return setError("Measurements must be positive numbers.");
+    create.mutate();
+  }
+
+  const records = [...(recordsQuery.data ?? [])].sort((a, b) => b.progress_date.localeCompare(a.progress_date));
+  const latest = records[0];
+
+  return (
+    <AuthGuard>
+      <main className="app-shell">
+        <AppSidebar />
+        <section className="main-panel">
+          <header className="topbar">
+            <div className="breadcrumbs"><span>Workspace</span><span className="crumb-slash">/</span><strong>Progress</strong></div>
+            <div className="today-label">{new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</div>
+          </header>
+          <div className="dashboard-content">
+            <section className="welcome-row">
+              <div><p className="eyebrow"><span className="status-dot" /> MEASUREMENTS & TRENDS</p><h1>Progress</h1><p className="subheading">Record body measurements and compare changes across your available history.</p></div>
+              <div className="page-summary"><strong>{records.length}</strong><span>saved records</span></div>
+            </section>
+            {error && <p className="auth-error" role="alert">{error}</p>}
+            <section className="progress-metrics">
+              <article className="stat-card"><p className="stat-label">Weight change</p><div className="stat-value-row"><strong>{metric(analyticsQuery.data?.weight_change_kg ?? null, "kg")}</strong></div></article>
+              <article className="stat-card"><p className="stat-label">Body fat change</p><div className="stat-value-row"><strong>{metric(analyticsQuery.data?.body_fat_change_percentage ?? null, "pp")}</strong></div></article>
+              <article className="stat-card"><p className="stat-label">Waist change</p><div className="stat-value-row"><strong>{metric(analyticsQuery.data?.waist_change_cm ?? null, "cm")}</strong></div></article>
+              <article className="stat-card"><p className="stat-label">Latest recorded weight</p><div className="stat-value-row"><strong>{latest?.weight_kg == null ? "—" : latest.weight_kg}</strong><span>{latest?.weight_kg == null ? "" : "kg"}</span></div></article>
+            </section>
+            {analyticsQuery.isError && <p className="muted-text" role="status">Progress analytics are currently unavailable. Your records can still be managed below.</p>}
+            <section className="progress-layout">
+              <article className="panel">
+                <div className="panel-heading"><div><h2>Record measurements</h2><p>At least one measurement is required</p></div></div>
+                <form className="workout-form" onSubmit={submit}>
+                  <label htmlFor="progress-date">Record date</label>
+                  <input id="progress-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+                  <div className="measurement-grid">
+                    <div><label htmlFor="progress-weight">Weight (kg)</label><input id="progress-weight" type="number" min="0.1" max="500" step="0.1" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="e.g. 65.5" /></div>
+                    <div><label htmlFor="progress-fat">Body fat (%)</label><input id="progress-fat" type="number" min="0" max="100" step="0.1" value={bodyFat} onChange={(e) => setBodyFat(e.target.value)} placeholder="e.g. 22" /></div>
+                    <div><label htmlFor="progress-chest">Chest (cm)</label><input id="progress-chest" type="number" min="0.1" max="300" step="0.1" value={chest} onChange={(e) => setChest(e.target.value)} /></div>
+                    <div><label htmlFor="progress-waist">Waist (cm)</label><input id="progress-waist" type="number" min="0.1" max="300" step="0.1" value={waist} onChange={(e) => setWaist(e.target.value)} /></div>
+                    <div><label htmlFor="progress-arm">Arm (cm)</label><input id="progress-arm" type="number" min="0.1" max="200" step="0.1" value={arm} onChange={(e) => setArm(e.target.value)} /></div>
+                    <div><label htmlFor="progress-thigh">Thigh (cm)</label><input id="progress-thigh" type="number" min="0.1" max="200" step="0.1" value={thigh} onChange={(e) => setThigh(e.target.value)} /></div>
+                  </div>
+                  <button className="primary-button workout-submit" type="submit" disabled={create.isPending}>{create.isPending ? "Saving…" : "Save measurements"}</button>
+                </form>
+              </article>
+              <article className="panel">
+                <div className="panel-heading"><div><h2>Measurement history</h2><p>Newest records first</p></div><button className="text-button" type="button" onClick={() => void recordsQuery.refetch()}>Refresh ↻</button></div>
+                {recordsQuery.isLoading && <p className="muted-text" role="status">Loading progress history…</p>}
+                {recordsQuery.isError && <p className="auth-error" role="alert">Could not load progress records.</p>}
+                {recordsQuery.isSuccess && records.length === 0 && <p className="muted-text">No measurements recorded yet.</p>}
+                <div className="progress-history">
+                  {records.map((record) => (
+                    <article className="progress-record" key={record.id}>
+                      <div className="progress-record-heading"><strong>{new Date(record.progress_date + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</strong><button className="workout-delete" type="button" disabled={remove.isPending} onClick={() => { if (window.confirm("Delete this progress record?")) remove.mutate(record.id); }}>Delete</button></div>
+                      <div className="progress-record-values">
+                        {record.weight_kg != null && <span>Weight <strong>{record.weight_kg} kg</strong></span>}
+                        {record.body_fat_percentage != null && <span>Body fat <strong>{record.body_fat_percentage}%</strong></span>}
+                        {record.chest_cm != null && <span>Chest <strong>{record.chest_cm} cm</strong></span>}
+                        {record.waist_cm != null && <span>Waist <strong>{record.waist_cm} cm</strong></span>}
+                        {record.arm_cm != null && <span>Arm <strong>{record.arm_cm} cm</strong></span>}
+                        {record.thigh_cm != null && <span>Thigh <strong>{record.thigh_cm} cm</strong></span>}
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </article>
+            </section>
+          </div>
+        </section>
+      </main>
+    </AuthGuard>
+  );
+}
