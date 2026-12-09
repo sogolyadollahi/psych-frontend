@@ -12,7 +12,6 @@ import {
   Dumbbell,
   Flame,
   Leaf,
-  Target,
   Utensils,
 } from "lucide-react";
 
