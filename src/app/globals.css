@@ -362,3 +362,6 @@ h1 { margin: 0; font-size: clamp(25px, 2.4vw, 34px); letter-spacing: -1.1px; fon
   .record-actions { width: 100%; justify-content: flex-start; }
   .measurement-grid { gap: 9px; }
 }
+
+.sidebar-bottom .sign-out-button { width: 100%; justify-content: flex-start; margin-top: 12px; }
+.sidebar-bottom .sign-out-button:hover { color: var(--text); background: #20231d; }
