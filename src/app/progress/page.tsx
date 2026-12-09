@@ -141,7 +141,7 @@ export default function ProgressPage() {
                 <div className="progress-history">
                   {records.map((record) => (
                     <article className="progress-record" key={record.id}>
-                      <div className="progress-record-heading"><strong>{new Date(record.progress_date + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</strong><button className="workout-delete" type="button" disabled={remove.isPending} onClick={() => { if (window.confirm("Delete this progress record?")) remove.mutate(record.id); }}>Delete</button></div>
+                      <div className="progress-record-heading"><strong>{new Date(record.progress_date + "T12:00:00").toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</strong><button className="workout-delete" type="button" aria-label={`Delete progress record from ${record.progress_date}`} disabled={remove.isPending} onClick={() => { if (window.confirm("Delete this progress record?")) remove.mutate(record.id); }}>Delete</button></div>
                       <div className="progress-record-values">
                         {record.weight_kg != null && <span>Weight <strong>{record.weight_kg} kg</strong></span>}
                         {record.body_fat_percentage != null && <span>Body fat <strong>{record.body_fat_percentage}%</strong></span>}
