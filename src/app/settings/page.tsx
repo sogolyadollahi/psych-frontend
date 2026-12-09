@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { AuthGuard } from "@/components/auth-guard";
@@ -28,6 +28,20 @@ export default function SettingsPage() {
     enabled: Boolean(user),
   });
 
+  useEffect(() => {
+    const profile = profileQuery.data;
+    if (!profile) return;
+    setDraft({
+      first_name: profile.first_name ?? "",
+      last_name: profile.last_name ?? "",
+      age: profile.age == null ? "" : String(profile.age),
+      gender: profile.gender ?? "",
+      height_cm: profile.height_cm == null ? "" : String(profile.height_cm),
+      activity_level: profile.activity_level ?? "",
+      goal: profile.goal ?? "",
+    });
+  }, [profileQuery.data]);
+
   const updateProfile = useMutation({
     mutationFn: () => api.patch<UserProfile>("/users/me", {
       first_name: draft.first_name.trim() || null,
@@ -52,15 +66,6 @@ export default function SettingsPage() {
     onError: (e) => setAccountError(e instanceof Error ? e.message : "Could not delete account."),
   });
 
-  function beginEdit() {
-    const p = profileQuery.data;
-    setDraft({
-      first_name: p?.first_name ?? "", last_name: p?.last_name ?? "",
-      age: p?.age == null ? "" : String(p.age), gender: p?.gender ?? "",
-      height_cm: p?.height_cm == null ? "" : String(p.height_cm),
-      activity_level: p?.activity_level ?? "", goal: p?.goal ?? "",
-    });
-  }
   function submitProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setProfileError("");
     if (draft.age && (!Number.isInteger(Number(draft.age)) || Number(draft.age) < 13 || Number(draft.age) > 120)) return setProfileError("Age must be a whole number between 13 and 120.");
@@ -90,11 +95,11 @@ export default function SettingsPage() {
           {profileQuery.isError && <div className="query-error" role="alert"><p className="auth-error">Could not load your profile.</p><button className="text-button" type="button" onClick={() => void profileQuery.refetch()}>Try again</button></div>}
           {profile && <form className="workout-form settings-form" onSubmit={submitProfile}>
             <label htmlFor="profile-email">Email address</label><input id="profile-email" type="email" value={profile.email} readOnly disabled />
-            <div className="workout-form-row"><div><label htmlFor="profile-first-name">First name</label><input id="profile-first-name" value={draft.first_name || profile.first_name || ""} onChange={(e) => setDraft({ ...draft, first_name: e.target.value })} maxLength={100} /></div><div><label htmlFor="profile-last-name">Last name</label><input id="profile-last-name" value={draft.last_name || profile.last_name || ""} onChange={(e) => setDraft({ ...draft, last_name: e.target.value })} maxLength={100} /></div></div>
-            <div className="workout-form-row"><div><label htmlFor="profile-age">Age</label><input id="profile-age" type="number" min="13" max="120" value={draft.age || (profile.age == null ? "" : String(profile.age))} onChange={(e) => setDraft({ ...draft, age: e.target.value })} /></div><div><label htmlFor="profile-height">Height (cm)</label><input id="profile-height" type="number" min="0.1" max="300" step="0.1" value={draft.height_cm || (profile.height_cm == null ? "" : String(profile.height_cm))} onChange={(e) => setDraft({ ...draft, height_cm: e.target.value })} /></div></div>
-            <label htmlFor="profile-gender">Gender (optional)</label><input id="profile-gender" value={draft.gender || profile.gender || ""} onChange={(e) => setDraft({ ...draft, gender: e.target.value })} maxLength={20} />
-            <label htmlFor="profile-activity">Activity level</label><input id="profile-activity" value={draft.activity_level || profile.activity_level || ""} onChange={(e) => setDraft({ ...draft, activity_level: e.target.value })} maxLength={30} placeholder="e.g. moderately_active" />
-            <label htmlFor="profile-goal">Fitness goal</label><input id="profile-goal" value={draft.goal || profile.goal || ""} onChange={(e) => setDraft({ ...draft, goal: e.target.value })} maxLength={30} placeholder="e.g. build_muscle" />
+            <div className="workout-form-row"><div><label htmlFor="profile-first-name">First name</label><input id="profile-first-name" value={draft.first_name} onChange={(e) => setDraft({ ...draft, first_name: e.target.value })} maxLength={100} /></div><div><label htmlFor="profile-last-name">Last name</label><input id="profile-last-name" value={draft.last_name} onChange={(e) => setDraft({ ...draft, last_name: e.target.value })} maxLength={100} /></div></div>
+            <div className="workout-form-row"><div><label htmlFor="profile-age">Age</label><input id="profile-age" type="number" min="13" max="120" value={draft.age} onChange={(e) => setDraft({ ...draft, age: e.target.value })} /></div><div><label htmlFor="profile-height">Height (cm)</label><input id="profile-height" type="number" min="0.1" max="300" step="0.1" value={draft.height_cm} onChange={(e) => setDraft({ ...draft, height_cm: e.target.value })} /></div></div>
+            <label htmlFor="profile-gender">Gender (optional)</label><input id="profile-gender" value={draft.gender} onChange={(e) => setDraft({ ...draft, gender: e.target.value })} maxLength={20} />
+            <label htmlFor="profile-activity">Activity level</label><input id="profile-activity" value={draft.activity_level} onChange={(e) => setDraft({ ...draft, activity_level: e.target.value })} maxLength={30} placeholder="e.g. moderately_active" />
+            <label htmlFor="profile-goal">Fitness goal</label><input id="profile-goal" value={draft.goal} onChange={(e) => setDraft({ ...draft, goal: e.target.value })} maxLength={30} placeholder="e.g. build_muscle" />
             <p className="muted-text">Leave a field unchanged to retain its current value. Clear optional text or number fields to remove their value.</p>
             {profileError && <p className="auth-error" role="alert">{profileError}</p>}
             <button className="primary-button workout-submit" type="submit" disabled={updateProfile.isPending}>{updateProfile.isPending ? "Saving…" : "Save profile"}</button>
