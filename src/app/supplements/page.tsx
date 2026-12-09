@@ -83,6 +83,7 @@ export default function SupplementsPage() {
             <section className="supplement-layout">
               <article className="panel">
                 <div className="panel-heading"><div><h2>Add a supplement</h2><p>Create a reminder for your routine</p></div></div>
+                <p className="muted-text reminder-disclaimer">Reminder times are scheduled by the backend, but the current notification provider only writes to server logs. Push and email delivery are not configured.</p>
                 <form className="workout-form" onSubmit={submit}>
                   <label htmlFor="supplement-name">Supplement name</label>
                   <input id="supplement-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} placeholder="e.g. Vitamin D3" required />
