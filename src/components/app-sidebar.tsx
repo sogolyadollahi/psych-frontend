@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Activity, Dumbbell, Utensils, ScanLine, Pill, TrendingUp,
+  Activity, Dumbbell, Utensils, ScanLine, Pill, TrendingUp, BarChart3, Settings,
 } from "lucide-react";
 import { SignOutButton } from "@/components/sign-out-button";
 
@@ -14,6 +14,8 @@ const items = [
   { href: "/food-scanner", label: "Food Scanner", icon: ScanLine },
   { href: "/supplements", label: "Supplements", icon: Pill },
   { href: "/progress", label: "Progress", icon: TrendingUp },
+  { href: "/statistics", label: "Statistics", icon: BarChart3 },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function AppSidebar() {
