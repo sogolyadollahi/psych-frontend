@@ -35,9 +35,6 @@ interface MealItem {
   source_food_id: string | null;
 }
 
-const formatNumber = (value: string | number) =>
-  Number(value).toLocaleString(undefined, { maximumFractionDigits: 1 });
-
 function FoodScannerContent() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
