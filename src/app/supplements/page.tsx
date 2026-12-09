@@ -3,11 +3,13 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AuthGuard } from "@/components/auth-guard";
+import { useAuth } from "@/components/auth-provider";
 import { AppSidebar } from "@/components/app-sidebar";
 import { api } from "@/lib/api";
 import type { Supplement } from "@/lib/contracts";
 
 export default function SupplementsPage() {
+  const { user } = useAuth();
   const client = useQueryClient();
   const [name, setName] = useState("");
   const [dosage, setDosage] = useState("");
@@ -18,6 +20,7 @@ export default function SupplementsPage() {
   const query = useQuery({
     queryKey: ["supplements"],
     queryFn: () => api.get<Supplement[]>("/supplements"),
+    enabled: Boolean(user),
   });
 
   const refresh = async () => {
@@ -95,7 +98,7 @@ export default function SupplementsPage() {
               <article className="panel">
                 <div className="panel-heading"><div><h2>Your supplements</h2><p>Toggle reminders or remove records</p></div><button className="text-button" type="button" onClick={() => void query.refetch()}>Refresh ↻</button></div>
                 {query.isLoading && <p className="muted-text" role="status">Loading supplements…</p>}
-                {query.isError && <p className="auth-error" role="alert">Could not load supplements. Check the API connection and try again.</p>}
+                {query.isError && <div className="query-error" role="alert"><p className="auth-error">Could not load supplements. Check the API connection and try again.</p><button className="text-button" type="button" onClick={() => void query.refetch()}>Try again</button></div>}
                 {query.isSuccess && supplements.length === 0 && <p className="muted-text">No supplements added yet. Create your first reminder using the form.</p>}
                 <div className="supplement-list">
                   {supplements.map((item) => (
