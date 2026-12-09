@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { AuthGuard } from "@/components/auth-guard";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppSidebar } from "@/components/app-sidebar";
 import { useAuth } from "@/components/auth-provider";
 import { api, apiRequest } from "@/lib/api";
 import type { Meal } from "@/lib/contracts";
@@ -47,7 +47,7 @@ function FoodScannerContent() {
   const [selectedCandidate, setSelectedCandidate] = useState<FoodCandidate | null>(null);
   const [grams, setGrams] = useState("100");
   const [mealId, setMealId] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState("");\n\n  useEffect(() => {\n    return () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };\n  }, [previewUrl]);
 
   const mealsQuery = useQuery({
     queryKey: ["meals"],
@@ -136,17 +136,7 @@ function FoodScannerContent() {
 
   return (
     <main className="app-shell">
-      <aside className="sidebar">
-        <Link className="brand" href="/"><span className="brand-mark">✳</span><span>psych<span className="brand-dot">.</span></span></Link>
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="nav-list" aria-label="Main navigation">
-          <Link className="nav-item" href="/"><span>◫</span><span>Overview</span></Link>
-          <Link className="nav-item" href="/workouts"><span>▤</span><span>Workouts</span></Link>
-          <Link className="nav-item" href="/nutrition"><span>◉</span><span>Nutrition</span></Link>
-          <Link className="nav-item active" href="/food-scanner"><span>⌕</span><span>Food Scanner</span></Link>
-        </nav>
-        <div className="sidebar-bottom"><SignOutButton /></div>
-      </aside>
+      <AppSidebar />
 
       <section className="main-panel">
         <header className="topbar">
