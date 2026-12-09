@@ -1,15 +1,27 @@
 # Psych Frontend
 
-A separate Next.js frontend for the [Psych FastAPI backend](https://github.com/sogolyadollahi/psych).
+A responsive Next.js application for the [Psych FastAPI backend](https://github.com/sogolyadollahi/psych). The frontend connects to authenticated API endpoints for workout logging, nutrition tracking, food scanning, supplement reminders, and body-progress records.
+
+## Product scope
+
+- **Authentication:** registration, login, session restoration, protected routes, and sign-out.
+- **Overview:** daily metrics, a seven-day workout chart, nutrition totals, consistency indicators, and today's records.
+- **Workouts:** create, review, and delete workout sessions.
+- **Nutrition:** create meals, search USDA foods, calculate nutrition for a gram quantity, and manage meal items.
+- **Food scanner:** upload a food image, review AI-detected names, choose a USDA candidate, and add the measured food to a meal.
+- **Supplements:** create reminders, pause/reactivate entries, and delete records.
+- **Progress:** record body measurements, review measurement history, and view available change analytics.
+
+The scanner deliberately separates visual recognition from nutrition lookup: detected food names are suggestions; nutrition values are retrieved from the selected USDA record.
 
 ## Stack
 
-- Next.js App Router + React + TypeScript
-- Tailwind CSS v4
-- TanStack Query for server state
+- Next.js 15 App Router
+- React 19 and TypeScript
+- Tailwind CSS v4 (with application-specific CSS)
+- TanStack Query for server state and cache invalidation
 - Lucide React icons
-- Dark charcoal UI with lime accents
-- English as the default interface language
+- FastAPI backend and PostgreSQL
 
 ## Requirements
 
@@ -17,40 +29,96 @@ A separate Next.js frontend for the [Psych FastAPI backend](https://github.com/s
 - npm
 - Psych API running locally
 
-## Getting started (PowerShell)
+## Local setup (Windows PowerShell)
 
 ```powershell
+git clone https://github.com/sogolyadollahi/psych-frontend.git
+cd psych-frontend
 Copy-Item .env.example .env.local
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [http://localhost:3000](http://localhost:3000).
 
-The API base URL defaults to `http://localhost:9000/api/v1`, matching the host port documented in the backend repository's Docker Compose instructions. If you run Uvicorn directly on port 8000, change `NEXT_PUBLIC_API_BASE_URL` to `http://localhost:8000/api/v1`.
+The default API host is `http://127.0.0.1:9000`, matching the backend Docker Compose mapping (`9000:8000`). The API client appends `/api/v1` automatically, so either the host root or a URL already ending in `/api/v1` is accepted.
 
-## API contract notes from the backend source
+If you run Uvicorn directly on port 8000, set the value in `.env.local`:
 
-- API prefix: `/api/v1`
-- Health check: `GET /health` (outside the `/api/v1` prefix)
-- Registration: `POST /auth/register` with `{ "email": "...", "password": "..." }`
-- Login: `POST /auth/login` with `{ "email": "...", "password": "..." }`; returns `{ "access_token": "...", "token_type": "bearer" }`
-- Current auth user: `GET /auth/me`
-- Current profile: `GET /users/me`
-- Dashboard: `GET /dashboard/today`, `GET /dashboard/summary`
-- Workouts: `/workouts`
-- Meals: `/meals`, including nested meal items and food search/nutrition endpoints
-- Supplements: `/supplements`
-- Progress: `/progress` and `/progress/analytics`
-- Statistics: `GET /statistics`
-- Food scanner: `POST /food-scanner/scan` multipart field `image`; `GET /food-scanner/candidates`; `POST /food-scanner/items`
+```env
+NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+```
 
-Authenticated endpoints expect `Authorization: Bearer <access_token>`. The login and registration pages are connected to the backend. The current frontend stores the access token in `sessionStorage` so a session survives a page refresh within the same browser tab, then validates it with `GET /auth/me`. This is an interim MVP strategy: JavaScript can access sessionStorage, so before public production deployment, prefer a backend-supported `HttpOnly`, `Secure`, `SameSite` cookie session or another carefully reviewed token architecture.
+Restart the Next.js dev server after changing environment variables.
 
-## CORS
+## Backend setup
 
-The backend's default `CORS_ORIGINS` includes `http://localhost:3000` and `http://127.0.0.1:3000`. For deployment, configure the backend allowlist to the deployed frontend origin.
+Follow the setup instructions in the [Psych backend repository](https://github.com/sogolyadollahi/psych). For Docker Compose, configure its private `.env.docker` file and start the API:
 
-## Current scope
+```powershell
+docker compose up --build
+```
 
-The dashboard is still a visual prototype: its metric values and activity chart are sample data and are not fetched from the API yet. Login, registration, session restoration, sign-out, and dashboard route protection are implemented. Run `npm run typecheck`, `npm run lint`, and `npm run build` locally before merging or deploying changes.
+The backend should respond at `http://127.0.0.1:9000/health`. The frontend requires the backend CORS allowlist to include `http://localhost:3000` (and/or `http://127.0.0.1:3000`, depending on the URL used in the browser).
+
+Food search and scanner candidate lookup also depend on the backend's USDA configuration. Image detection depends on the configured backend AI provider.
+
+## Quality checks
+
+Run these before opening a pull request or deploying:
+
+```powershell
+npm run typecheck
+npm run lint
+npm run build
+```
+
+## Authentication and security notes
+
+The current backend returns a JWT access token. The frontend keeps it in `sessionStorage`, restores the session within the same browser tab, and validates it through `GET /auth/me`.
+
+This is an explicit MVP trade-off, not a production security claim: JavaScript can access `sessionStorage`. A public deployment should use a backend-supported `HttpOnly`, `Secure`, `SameSite` cookie session (with an appropriate CSRF strategy) or another reviewed token architecture. Do not expose backend secrets or USDA/AI provider keys through `NEXT_PUBLIC_*` variables.
+
+## Project structure
+
+```text
+src/
+├── app/
+│   ├── food-scanner/
+│   ├── nutrition/
+│   ├── progress/
+│   ├── supplements/
+│   ├── workouts/
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── components/
+│   ├── app-sidebar.tsx
+│   ├── auth-provider.tsx
+│   ├── auth-guard.tsx
+│   └── providers.tsx
+└── lib/
+    ├── api.ts
+    └── contracts.ts
+```
+
+## Current limitations
+
+- No deployed public demo is included in this repository; the app is intended to run with a separately configured Psych API.
+- The current authentication token storage is suitable only as an interim MVP approach.
+- Reminder times are managed as records; actual push notifications depend on backend infrastructure and user-device permissions.
+- Food scanning quality depends on the selected backend detector and its configuration.
+- Analytics are limited to the data returned by the backend; the frontend does not invent targets or measurements.
+
+## Portfolio walkthrough
+
+A useful demonstration sequence is:
+
+1. Register and sign in to show the protected application flow.
+2. Log a workout and review the dashboard's seven-day activity summary.
+3. Create a meal, search the USDA database, calculate macros for a selected quantity, and add the item.
+4. Scan a meal image, select a detected food and a USDA candidate, then add it to the meal.
+5. Create a supplement reminder and pause/reactivate it.
+6. Save body measurements and review the history and available analytics.
+
+This project demonstrates frontend integration with a separately developed API, typed request/response contracts, authenticated data fetching, mutation-driven cache invalidation, form validation, and responsive application navigation.
