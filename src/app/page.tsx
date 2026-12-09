@@ -9,7 +9,6 @@ import { AppSidebar } from "@/components/app-sidebar";
 import Link from "next/link";
 import {
   CalendarDays,
-  ChevronDown,
   Dumbbell,
   Flame,
   Leaf,
