@@ -6,11 +6,13 @@ A responsive Next.js application for the [Psych FastAPI backend](https://github.
 
 - **Authentication:** registration, login, session restoration, protected routes, and sign-out.
 - **Overview:** daily metrics, a seven-day workout chart, nutrition totals, consistency indicators, and today's records.
-- **Workouts:** create, review, and delete workout sessions.
+- **Workouts:** create, review, edit, and delete workout sessions.
 - **Nutrition:** create meals, search USDA foods, calculate nutrition for a gram quantity, and manage meal items.
 - **Food scanner:** upload a food image, review AI-detected names, choose a USDA candidate, and add the measured food to a meal.
 - **Supplements:** create reminders, pause/reactivate entries, and delete records.
-- **Progress:** record body measurements, review measurement history, and view available change analytics.
+- **Progress:** record and edit body measurements, review measurement history, and view available change analytics.
+- **Statistics:** query date-filtered workout, nutrition, and body-measurement records from the backend.
+- **Settings:** view and update the user profile, change the account password, and permanently delete the account.
 
 The scanner deliberately separates visual recognition from nutrition lookup: detected food names are suggestions; nutrition values are retrieved from the selected USDA record.
 
@@ -106,7 +108,8 @@ src/
 
 - No deployed public demo is included in this repository; the app is intended to run with a separately configured Psych API.
 - The current authentication token storage is suitable only as an interim MVP approach.
-- Reminder times are managed as records; actual push notifications depend on backend infrastructure and user-device permissions.
+- Reminder schedules are processed by the backend, but the current notification provider only logs reminders on the server; push/email delivery is not configured.
+- The current workout and progress PATCH schemas do not support clearing nullable measurement/calorie values after they have been set; the UI preserves those values when an edit field is left blank.
 - Food scanning quality depends on the selected backend detector and its configuration.
 - Analytics are limited to the data returned by the backend; the frontend does not invent targets or measurements.
 
