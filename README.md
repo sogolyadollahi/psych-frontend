@@ -89,6 +89,8 @@ src/
 │   ├── food-scanner/
 │   ├── nutrition/
 │   ├── progress/
+│   ├── settings/
+│   ├── statistics/
 │   ├── supplements/
 │   ├── workouts/
 │   ├── globals.css
