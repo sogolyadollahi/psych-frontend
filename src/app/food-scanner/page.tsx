@@ -110,7 +110,6 @@ function FoodScannerContent() {
     setSelectedCandidate(null);
     setFile(nextFile);
     scanMutation.reset();
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
     setPreviewUrl(nextFile ? URL.createObjectURL(nextFile) : "");
   }
 
