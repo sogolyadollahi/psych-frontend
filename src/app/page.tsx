@@ -5,31 +5,19 @@ import { useAuth } from "@/components/auth-provider";
 import { api } from "@/lib/api";
 import type { DashboardToday, Meal, Statistics, Supplement, UserProfile, Workout } from "@/lib/contracts";
 import { AuthGuard } from "@/components/auth-guard";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppSidebar } from "@/components/app-sidebar";
+import Link from "next/link";
 import {
-  Activity,
-  Bell,
   CalendarDays,
   ChevronDown,
-  CircleHelp,
   Dumbbell,
   Flame,
   Leaf,
-  Plus,
-  Search,
-  Settings2,
   Target,
   Utensils,
 } from "lucide-react";
 
-const navItems = [
-  { label: "Overview", icon: Activity, active: true },
-  { label: "Workouts", icon: Dumbbell, href: "/workouts" },
-  { label: "Nutrition", icon: Utensils, href: "/nutrition" },
-  { label: "Food Scanner", icon: Search, href: "/food-scanner" },
-  { label: "Supplements", icon: Leaf, href: "#" },
-  { label: "Progress", icon: Target, href: "#" },
-];
+
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -75,7 +63,7 @@ export default function DashboardPage() {
     const day = new Date();
     day.setHours(12, 0, 0, 0);
     day.setDate(day.getDate() - (6 - index));
-    return day.toISOString().slice(0, 10);
+    return [day.getFullYear(), String(day.getMonth() + 1).padStart(2, "0"), String(day.getDate()).padStart(2, "0")].join("-");
   });
   const workoutByDate = (statistics?.workouts ?? []).reduce((totals, item) => {
     totals.set(item.date, (totals.get(item.date) ?? 0) + item.duration_minutes);
@@ -107,41 +95,7 @@ export default function DashboardPage() {
   return (
     <AuthGuard>
     <main className="app-shell">
-      <aside className="sidebar">
-        <a className="brand" href="#" aria-label="Psych home">
-          <span className="brand-mark"><Activity size={21} strokeWidth={2.6} /></span>
-          <span>psych<span className="brand-dot">.</span></span>
-        </a>
-
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="nav-list" aria-label="Main navigation">
-          {navItems.map(({ label, icon: Icon, active, href }) => (
-            <a className={`nav-item ${active ? "active" : ""}`} href={href ?? "#"} key={label}>
-              <Icon size={18} />
-              <span>{label}</span>
-              {label === "Supplements" && <span className="nav-count">{dashboard?.active_supplements ?? "—"}</span>}
-            </a>
-          ))}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="upgrade-card">
-            <div className="upgrade-icon"><Target size={18} /></div>
-            <p className="upgrade-title">Stay consistent</p>
-            <p className="upgrade-copy">Small steps. Measurable progress.</p>
-            <div className="mini-progress"><span style={{ width: `${statisticsQuery.isSuccess ? (activeWorkoutDayCount / 7) * 100 : 0}%` }} /></div>
-            <div className="progress-caption"><span>Active days · 7 days</span><strong>{statisticsQuery.isSuccess ? `${activeWorkoutDayCount}/7` : "—"}</strong></div>
-          </div>
-          <a className="nav-item muted" href="#"><Settings2 size={18} /><span>Settings</span></a>
-          <a className="nav-item muted" href="#"><CircleHelp size={18} /><span>Help center</span></a>
-          <SignOutButton />
-          <div className="profile-mini">
-            <div className="avatar">{avatarLabel}</div>
-            <div className="profile-meta"><strong>{displayName}</strong><span>Psych account</span></div>
-            <ChevronDown size={16} className="profile-chevron" />
-          </div>
-        </div>
-      </aside>
+      <AppSidebar />
 
       <section className="main-panel">
         <header className="topbar">
@@ -161,7 +115,7 @@ export default function DashboardPage() {
               <h1>Welcome, {displayName} <span className="wave">✳</span></h1>
               <p className="subheading">Here&apos;s your health snapshot for today. Keep your momentum going.</p>
             </div>
-            <button className="primary-button"><Plus size={17} /> Log activity</button>
+            <Link className="primary-button" href="/workouts">Log a workout</Link>
           </section>
 
           {todayQuery.isLoading && <p role="status">Loading your dashboard data…</p>}
@@ -173,7 +127,7 @@ export default function DashboardPage() {
           <section className="stats-grid" aria-label="Daily statistics">
             {stats.map(({ label, value, unit, meta, icon: Icon }) => (
               <article className="stat-card" key={label}>
-                <div className="stat-top"><span className="stat-icon"><Icon size={18} /></span><button className="more-button" aria-label={`More about ${label}`}>•••</button></div>
+                <div className="stat-top"><span className="stat-icon"><Icon size={18} /></span></div>
                 <p className="stat-label">{label}</p>
                 <div className="stat-value-row"><strong>{value}</strong><span>{unit}</span></div>
                 <div className="stat-change"><span className="change-context">{meta}</span></div>
@@ -185,7 +139,7 @@ export default function DashboardPage() {
             <article className="panel activity-panel">
               <div className="panel-heading">
                 <div><h2>Weekly activity</h2><p>Your movement at a glance</p></div>
-                <button className="select-button">This week <ChevronDown size={15} /></button>
+                <span className="muted-text">Last 7 days</span>
               </div>
               <div className="chart-summary"><strong>{Math.floor(weeklyWorkoutTotal / 60)}h {weeklyWorkoutTotal % 60}m</strong><span className="muted-text">total workout time · last 7 days</span></div>
               {statisticsQuery.isLoading ? (
@@ -210,7 +164,7 @@ export default function DashboardPage() {
             </article>
 
             <article className="panel goals-panel">
-              <div className="panel-heading"><div><h2>Weekly nutrition</h2><p>Your recorded nutrition over the last seven days</p></div><button className="more-button" aria-label="Nutrition options">•••</button></div>
+              <div className="panel-heading"><div><h2>Weekly nutrition</h2><p>Your recorded nutrition over the last seven days</p></div></div>
               {statisticsQuery.isLoading ? (
                 <p className="muted-text" role="status">Loading nutrition totals…</p>
               ) : statisticsQuery.isError ? (
