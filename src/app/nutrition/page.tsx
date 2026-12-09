@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { AuthGuard } from "@/components/auth-guard";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AppSidebar } from "@/components/app-sidebar";
 import { useAuth } from "@/components/auth-provider";
 import { api } from "@/lib/api";
 import type { FoodNutrition, FoodSearchResult, Meal, MealDetail } from "@/lib/contracts";
@@ -137,17 +137,7 @@ export default function NutritionPage() {
   return (
     <AuthGuard>
       <main className="app-shell">
-        <aside className="sidebar">
-          <Link className="brand" href="/"><span className="brand-mark">✳</span><span>psych<span className="brand-dot">.</span></span></Link>
-          <div className="workspace-label">WORKSPACE</div>
-          <nav className="nav-list" aria-label="Main navigation">
-            <Link className="nav-item" href="/"><span>◫</span><span>Overview</span></Link>
-            <Link className="nav-item" href="/workouts"><span>▤</span><span>Workouts</span></Link>
-            <Link className="nav-item active" href="/nutrition"><span>◉</span><span>Nutrition</span></Link>
-            <Link className="nav-item" href="/food-scanner"><span>⌕</span><span>Food Scanner</span></Link>
-          </nav>
-          <div className="sidebar-bottom"><SignOutButton /></div>
-        </aside>
+        <AppSidebar />
         <section className="main-panel">
           <header className="topbar">
             <div className="breadcrumbs"><Link href="/">Workspace</Link><span className="crumb-slash">/</span><strong>Nutrition</strong></div>
@@ -214,7 +204,7 @@ export default function NutritionPage() {
                     </div>
                     {detailQuery.data.items.map((item) => <div className="nutrition-item" key={item.id}>
                       <div><strong>{item.name}</strong><small>{fmt(item.quantity)} {item.unit} · {fmt(item.calories)} kcal · P {fmt(item.protein)}g · C {fmt(item.carbs)}g · F {fmt(item.fat)}g</small></div>
-                      <button className="workout-delete" type="button" disabled={deleteItem.isPending} onClick={() => { if (window.confirm("Remove this food item?")) deleteItem.mutate(item.id); }}>Remove</button>
+                      <button className="workout-delete" type="button" aria-label={`Remove ${item.name} from meal`} disabled={deleteItem.isPending} onClick={() => { if (window.confirm("Remove this food item?")) deleteItem.mutate(item.id); }}>Remove</button>
                     </div>)}
                     {detailQuery.data.items.length === 0 && <p className="muted-text">No food items in this meal yet.</p>}
                   </>}
