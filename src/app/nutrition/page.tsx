@@ -204,7 +204,7 @@ export default function NutritionPage() {
                     </div>
                     {detailQuery.data.items.map((item) => <div className="nutrition-item" key={item.id}>
                       <div><strong>{item.name}</strong><small>{fmt(item.quantity)} {item.unit} · {fmt(item.calories)} kcal · P {fmt(item.protein)}g · C {fmt(item.carbs)}g · F {fmt(item.fat)}g</small></div>
-                      <button className="workout-delete" type="button" disabled={deleteItem.isPending} onClick={() => { if (window.confirm("Remove this food item?")) deleteItem.mutate(item.id); }}>Remove</button>
+                      <button className="workout-delete" type="button" aria-label={`Remove ${item.name} from meal`} disabled={deleteItem.isPending} onClick={() => { if (window.confirm("Remove this food item?")) deleteItem.mutate(item.id); }}>Remove</button>
                     </div>)}
                     {detailQuery.data.items.length === 0 && <p className="muted-text">No food items in this meal yet.</p>}
                   </>}
